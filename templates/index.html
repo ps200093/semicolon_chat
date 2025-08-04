@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gemini 챗봇</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.9/purify.min.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- 채팅방 목록 사이드바 -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h2>채팅 목록</h2>
+                <button id="newChatButton" class="new-chat-button">+ 새 채팅</button>
+            </div>
+            <div class="chat-rooms">
+                {% for room in chat_rooms %}
+                <div class="chat-room-item {% if room.id == current_room %}active{% endif %}" data-room-id="{{ room.id }}">
+                    <a href="{{ url_for('switch_room', room_id=room.id) }}" class="room-name">{{ room.name }}</a>
+                    <button class="delete-room-button" data-room-id="{{ room.id }}">×</button>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- 메인 채팅 영역 -->
+        <div class="chat-container {% if not current_room %}disabled{% endif %}">
+            <div class="chat-header">
+                <h1>Gemini 챗봇</h1>
+                <button id="settingsButton" class="settings-button">⚙️ 설정</button>
+            </div>
+            
+            <!-- 프롬프트 설정 모달 -->
+            <div id="promptModal" class="modal">
+                <div class="modal-content">
+                    <h2>시스템 프롬프트 설정</h2>
+                    <p class="modal-description">AI의 성격과 응답 방식을 설정할 수 있습니다.</p>
+                    <textarea id="systemPrompt" rows="6">{{ system_prompt }}</textarea>
+                    <div class="modal-buttons">
+                        <button id="savePrompt">저장</button>
+                        <button id="closeModal">취소</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 새 채팅방 생성 모달 -->
+            <div id="newChatModal" class="modal">
+                <div class="modal-content">
+                    <h2>새 채팅방 만들기</h2>
+                    <input type="text" id="newChatName" placeholder="채팅방 이름을 입력하세요">
+                    <div class="modal-buttons">
+                        <button id="createNewChat">만들기</button>
+                        <button id="closeNewChatModal">취소</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chat-messages" id="chat-messages">
+                <div class="message bot">
+                    안녕하세요! 무엇을 도와드릴까요?
+                </div>
+            </div>
+            <div class="chat-input">
+                <textarea id="user-input" placeholder="메시지를 입력하세요... (Shift+Enter: 줄바꿈, Enter: 전송)" {% if not current_room %}disabled{% endif %}></textarea>
+                <button onclick="sendMessage()" {% if not current_room %}disabled{% endif %}>전송</button>
+            </div>
+        </div>
+    </div>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html> 
